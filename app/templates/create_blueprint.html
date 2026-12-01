@@ -1,0 +1,402 @@
+{% extends "base.html" %}
+
+{% block title %}Create Blueprint — CO-PO-PSO Excel Blueprint Generator{% endblock %}
+
+{% block content %}
+<div class="container wizard-container">
+  <div class="wizard-header">
+    <div>
+      <h1>Create CO-PO-PSO Excel Blueprint</h1>
+      <p class="muted">Configure your subject details step by step. Assessment marks remain blank for later entry.</p>
+    </div>
+    <div class="wizard-header-actions">
+      <button type="button" id="btn-load-demo" class="btn btn-outline btn-sm" title="Populate sample fields for quick testing">
+        Fill Sample Course
+      </button>
+    </div>
+  </div>
+
+  <!-- Stepper Bar -->
+  <ol class="stepper" id="wizard-stepper" aria-label="Blueprint Steps">
+    <li class="stepper-item active" data-step="1"><span class="stepper-dot">1</span><span class="stepper-label">Subject</span></li>
+    <li class="stepper-item" data-step="2"><span class="stepper-dot">2</span><span class="stepper-label">COs</span></li>
+    <li class="stepper-item" data-step="3"><span class="stepper-dot">3</span><span class="stepper-label">PO/PSO Map</span></li>
+    <li class="stepper-item" data-step="4"><span class="stepper-dot">4</span><span class="stepper-label">Syllabus</span></li>
+    <li class="stepper-item" data-step="5"><span class="stepper-dot">5</span><span class="stepper-label">Assessments</span></li>
+    <li class="stepper-item" data-step="6"><span class="stepper-dot">6</span><span class="stepper-label">Students</span></li>
+    <li class="stepper-item" data-step="7"><span class="stepper-dot">7</span><span class="stepper-label">Generate</span></li>
+  </ol>
+
+  <!-- Inline Step Error Banner -->
+  <div id="step-alert" class="alert alert-error hidden" role="alert"></div>
+
+  <form id="blueprint-form" novalidate>
+    <!-- STEP 1: Subject Information -->
+    <section class="wizard-step card active" data-step="1">
+      <div class="step-head">
+        <h2>Step 1 — Subject Information</h2>
+        <p>Basic academic details populated into the <code>Subject Details</code> worksheet.</p>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="instructor_name">Course Instructor Name</label>
+          <input type="text" id="instructor_name" placeholder="e.g., Prof. A. B. Patel" />
+        </div>
+        <div class="form-group">
+          <label for="subject_code">Subject Code <span class="req">*</span></label>
+          <input type="text" id="subject_code" required placeholder="e.g., 3110013" />
+        </div>
+        <div class="form-group span-2">
+          <label for="subject_name">Subject Name <span class="req">*</span></label>
+          <input type="text" id="subject_name" required placeholder="e.g., ENGINEERING GRAPHICS &amp; DESIGN" />
+        </div>
+        <div class="form-group">
+          <label for="academic_term">Academic Term <span class="req">*</span></label>
+          <select id="academic_term">
+            <option value="ODD">ODD</option>
+            <option value="EVEN">EVEN</option>
+            <option value="SEM 1">SEM 1</option>
+            <option value="SEM 2">SEM 2</option>
+            <option value="SEM 3">SEM 3</option>
+            <option value="SEM 4">SEM 4</option>
+            <option value="SEM 5">SEM 5</option>
+            <option value="SEM 6">SEM 6</option>
+            <option value="SEM 7">SEM 7</option>
+            <option value="SEM 8">SEM 8</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="academic_year">Academic Year <span class="req">*</span></label>
+          <input type="text" id="academic_year" value="2025-26" required placeholder="e.g., 2025-26" />
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3>Program Specific Outcomes (PSO1–PSO3 Labels)</h3>
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="pso1_name">PSO1 Title</label>
+            <input type="text" id="pso1_name" value="PSO1" />
+          </div>
+          <div class="form-group">
+            <label for="pso2_name">PSO2 Title</label>
+            <input type="text" id="pso2_name" value="PSO2" />
+          </div>
+          <div class="form-group">
+            <label for="pso3_name">PSO3 Title</label>
+            <input type="text" id="pso3_name" value="PSO3" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: Course Outcomes -->
+    <section class="wizard-step card" data-step="2">
+      <div class="step-head">
+        <h2>Step 2 — Course Outcomes (COs)</h2>
+        <p>Select how many Course Outcomes (1 to 6) your course defines and enter each description.</p>
+      </div>
+      <div class="co-count-bar">
+        <label for="num_cos">Number of Active COs:</label>
+        <div class="segmented" id="co-count-selector" role="group" aria-label="Number of Course Outcomes">
+          <button type="button" class="seg-btn" data-val="1">1</button>
+          <button type="button" class="seg-btn" data-val="2">2</button>
+          <button type="button" class="seg-btn" data-val="3">3</button>
+          <button type="button" class="seg-btn" data-val="4">4</button>
+          <button type="button" class="seg-btn" data-val="5">5</button>
+          <button type="button" class="seg-btn active" data-val="6">6</button>
+        </div>
+      </div>
+      <div id="co-list-container" class="co-cards"></div>
+    </section>
+
+    <!-- STEP 3: PO and PSO Mapping -->
+    <section class="wizard-step card" data-step="3">
+      <div class="step-head">
+        <h2>Step 3 — PO and PSO Mapping Matrix</h2>
+        <p>Choose whether the CO–PO–PSO matrix is calculated automatically from syllabus topic hours (reference default) or entered directly on a 0–3 scale.</p>
+      </div>
+
+      <div class="mode-selector">
+        <label class="mode-option">
+          <input type="radio" name="mapping_mode" value="syllabus_hours" checked />
+          <div>
+            <strong>Derive from Syllabus Topic Hours (Reference Formula)</strong>
+            <small>Preserves threshold formulas in <code>Subject Details</code>: &gt;50% = 3, &gt;25% = 2, &gt;5% = 1.</small>
+          </div>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="mapping_mode" value="direct" />
+          <div>
+            <strong>Direct CO–PO–PSO Mapping Matrix (0–3)</strong>
+            <small>Explicitly choose 0 (Not mapped), 1 (Low), 2 (Medium), or 3 (High) for each active CO.</small>
+          </div>
+        </label>
+      </div>
+
+      <div id="mapping-mode-note" class="info-banner">
+        In <strong>Syllabus Topic Hours</strong> mode, the matrix below shows a live preview computed from Step 4 syllabus hours. Switch to <strong>Direct Mapping</strong> above if you want to edit the 0–3 grid directly.
+      </div>
+
+      <div class="table-scroll">
+        <table class="matrix-table" id="co-po-matrix-table">
+          <thead>
+            <tr>
+              <th>CO</th>
+              {% for code, title in po_labels %}
+              <th title="{{ title }}">{{ code }}</th>
+              {% endfor %}
+              <th class="pso-col" id="th-pso1">PSO1</th>
+              <th class="pso-col" id="th-pso2">PSO2</th>
+              <th class="pso-col" id="th-pso3">PSO3</th>
+            </tr>
+          </thead>
+          <tbody id="co-po-matrix-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- STEP 4: Syllabus Details -->
+    <section class="wizard-step card" data-step="4">
+      <div class="step-head">
+        <h2>Step 4 — Syllabus Units &amp; Topic Mapping</h2>
+        <p>Configure units and topics. Each topic's <code>Hours × CO × PO/PSO</code> feeds the hour-based mapping table in <code>Subject Details</code>.</p>
+      </div>
+      <div class="toolbar">
+        <button type="button" id="btn-add-unit" class="btn btn-outline btn-sm">+ Add Unit Header</button>
+        <button type="button" id="btn-add-topic" class="btn btn-primary btn-sm">+ Add Topic Row</button>
+        <span class="toolbar-stat">Total Syllabus Hours: <strong id="total-syllabus-hours">0</strong></span>
+      </div>
+      <div class="table-scroll">
+        <table class="syllabus-table" id="syllabus-table">
+          <thead>
+            <tr>
+              <th style="min-width:86px;">Unit / No.</th>
+              <th style="min-width:220px;">Topic Title</th>
+              <th style="min-width:80px;">Type</th>
+              <th style="min-width:72px;">Hrs</th>
+              <th id="th-syl-cos" colspan="6">Mapped COs</th>
+              <th colspan="15">Mapped PO1–PO12 &amp; PSO1–PSO3</th>
+              <th>Action</th>
+            </tr>
+            <tr class="subhead" id="syllabus-subhead"></tr>
+          </thead>
+          <tbody id="syllabus-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- STEP 5: Assessment Configuration -->
+    <section class="wizard-step card" data-step="5">
+      <div class="step-head">
+        <h2>Step 5 — Assessment Configuration</h2>
+        <p>Configure assessment weightages, questions, experiments, CO distributions, and target attainment.</p>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-head">
+          <h3>Assessment Weightages (Marks)</h3>
+          <span class="badge" id="total-weightage-badge">Total: 150</span>
+        </div>
+        <div class="form-grid-5">
+          <div class="form-group">
+            <label for="w_midsem">Midsem</label>
+            <input type="number" id="w_midsem" min="0" step="0.5" value="30" />
+          </div>
+          <div class="form-group">
+            <label for="w_assignment">Group Assignment</label>
+            <input type="number" id="w_assignment" min="0" step="0.5" value="0" />
+          </div>
+          <div class="form-group">
+            <label for="w_lab_tw">Lab / Tutorial</label>
+            <input type="number" id="w_lab_tw" min="0" step="0.5" value="20" />
+          </div>
+          <div class="form-group">
+            <label for="w_viva">Viva</label>
+            <input type="number" id="w_viva" min="0" step="0.5" value="30" />
+          </div>
+          <div class="form-group">
+            <label for="w_univ_exam">Univ. Exam</label>
+            <input type="number" id="w_univ_exam" min="0" step="0.5" value="70" />
+          </div>
+        </div>
+        <div id="weightage-scheme-warning" class="alert alert-warn hidden"></div>
+      </div>
+
+      <!-- Midsem Questions -->
+      <div class="subsection">
+        <div class="subsection-head">
+          <h3>Midsem Questions</h3>
+          <div>
+            <span class="badge" id="midsem-q-sum-badge">Marks Sum: 30</span>
+            <button type="button" id="btn-add-question" class="btn btn-outline btn-sm">+ Add Question</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="compact-table">
+            <thead>
+              <tr>
+                <th>Question ID</th>
+                <th>Max Marks</th>
+                <th>Bloom's Level (Optional)</th>
+                <th>Mapped CO</th>
+                <th>Remove</th>
+              </tr>
+            </thead>
+            <tbody id="midsem-questions-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Lab Experiments -->
+      <div class="subsection">
+        <div class="subsection-head">
+          <h3>Lab / Term Work Experiments</h3>
+          <div>
+            <span class="badge" id="lab-exp-sum-badge">Raw Sum: 100</span>
+            <button type="button" id="btn-add-experiment" class="btn btn-outline btn-sm">+ Add Experiment</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="compact-table">
+            <thead>
+              <tr>
+                <th>Experiment ID</th>
+                <th>Max Marks</th>
+                <th>Mapped CO</th>
+                <th>Remove</th>
+              </tr>
+            </thead>
+            <tbody id="lab-experiments-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Assignment / Other -->
+      <div class="subsection">
+        <div class="subsection-head">
+          <h3>Assignment / Other Activity (<code>Assignmets-other(0)</code>)</h3>
+        </div>
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="assgn_tool_name">Assessment Tool Name</label>
+            <input type="text" id="assgn_tool_name" value="GroupAssignment" />
+          </div>
+          <div class="form-group">
+            <label for="assgn_activity_name">Activity Name</label>
+            <input type="text" id="assgn_activity_name" value="Assignment / Activity" />
+          </div>
+          <div class="form-group">
+            <label for="assgn_max_marks">Activity Max Marks</label>
+            <input type="number" id="assgn_max_marks" min="0" step="0.5" value="0" />
+          </div>
+        </div>
+        <div class="co-pct-row" id="assgn-co-pct-container"></div>
+      </div>
+
+      <!-- Viva & UnivExam CO Distribution -->
+      <div class="subsection">
+        <div class="subsection-head">
+          <h3>Viva CO Weightage (%)</h3>
+          <div>
+            <span class="badge" id="viva-pct-badge">Total: 100%</span>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-balance-viva">Auto-balance 100%</button>
+          </div>
+        </div>
+        <div class="co-pct-row" id="viva-co-pct-container"></div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-head">
+          <h3>University Exam CO Weightage (%)</h3>
+          <div>
+            <span class="badge" id="univ-pct-badge">Total: 100%</span>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-balance-univ">Auto-balance 100%</button>
+          </div>
+        </div>
+        <div class="co-pct-row" id="univ-co-pct-container"></div>
+      </div>
+
+      <div class="subsection">
+        <div class="form-group" style="max-width: 280px;">
+          <label for="target_attainment">CO Target Attainment (%) <span class="req">*</span></label>
+          <input type="number" id="target_attainment" min="1" max="100" step="0.5" value="60" />
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 6: Student List -->
+    <section class="wizard-step card" data-step="6">
+      <div class="step-head">
+        <h2>Step 6 — Student Enrollment List (Optional)</h2>
+        <p>Add student enrollment numbers now, import from CSV/Excel, or skip to generate 180 blank student rows.</p>
+      </div>
+
+      <div class="mode-selector">
+        <label class="mode-option">
+          <input type="radio" name="student_mode" value="add" />
+          <div>
+            <strong>Option A — Add Student List</strong>
+            <small>Paste enrollment numbers (one per line or comma-separated) or upload a <code>.csv</code> / <code>.xlsx</code> file.</small>
+          </div>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="student_mode" value="skip" checked />
+          <div>
+            <strong>Option B — Skip Student List</strong>
+            <small>Generate a clean workbook with 180 blank student enrollment rows ready for later entry.</small>
+          </div>
+        </label>
+      </div>
+
+      <div id="student-input-panel" class="hidden">
+        <div class="upload-bar">
+          <label class="btn btn-outline btn-sm" for="student_file_input">Import CSV / XLSX</label>
+          <input type="file" id="student_file_input" accept=".csv,.xlsx" class="sr-only" />
+          <span id="upload-status" class="muted">Max 2 MB · Extracts Enrollment Numbers column automatically.</span>
+        </div>
+        <div class="form-group">
+          <label for="student_enrollments_text">Enrollment Numbers (one per line)</label>
+          <textarea id="student_enrollments_text" rows="8" placeholder="220130107001&#10;220130107002&#10;220130107003"></textarea>
+        </div>
+        <div class="student-stats">
+          <span>Count: <strong id="student-count-display">0</strong></span>
+          <span id="student-dup-warning" class="text-danger hidden"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 7: Review and Generate -->
+    <section class="wizard-step card" data-step="7">
+      <div class="step-head">
+        <h2>Step 7 — Review &amp; Generate Excel Blueprint</h2>
+        <p>Review your configuration before generating your blank formula-driven <code>.xlsx</code> workbook.</p>
+      </div>
+
+      <div id="review-validation-box"></div>
+      <div id="review-summary-grid" class="review-grid"></div>
+
+      <div class="generate-box">
+        <button type="button" id="btn-generate-xlsx" class="btn btn-primary btn-lg">
+          Generate Excel Blueprint (.xlsx)
+        </button>
+        <div id="generate-success-box" class="alert alert-success hidden">
+          <strong>Blueprint Generated!</strong> Your Excel file download has started.
+          <a id="manual-download-link" href="#" class="btn btn-outline btn-sm" style="margin-left:12px;">Download Again</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Footer -->
+    <div class="wizard-footer">
+      <button type="button" id="btn-prev" class="btn btn-outline" disabled>Previous</button>
+      <span class="step-indicator-text" id="step-indicator-text">Step 1 of 7</span>
+      <button type="button" id="btn-next" class="btn btn-primary">Next Step</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/app.js"></script>
+{% endblock %}

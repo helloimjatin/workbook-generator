@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}CO-PO-PSO Excel Blueprint Generator{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-badge">XLSX</span>
+        <span class="brand-text">
+          <strong>CO-PO-PSO Blueprint</strong>
+          <small>Academic Template Generator</small>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="/" class="nav-link {% if active_nav == 'dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="/create" class="nav-link {% if active_nav == 'create' %}active{% endif %}">Create Blueprint</a>
+        <a href="/#how-it-works" class="nav-link">How It Works</a>
+        <a href="/#about" class="nav-link">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>CO-PO-PSO Excel Blueprint Generator · Formula-Preserving Academic Workbook Engine</span>
+      <span>11 Worksheets · Compatible with Microsoft Excel &amp; LibreOffice Calc</span>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

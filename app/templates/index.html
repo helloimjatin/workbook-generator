@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — CO-PO-PSO Excel Blueprint Generator{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <div class="container">
+    <div class="hero-card">
+      <div class="hero-text">
+        <span class="eyebrow">OBE &amp; NBA Attainment Automation</span>
+        <h1>CO-PO-PSO Excel Blueprint Generator</h1>
+        <p class="lead">
+          Generate a clean, ready-to-use 11-sheet CO-PO-PSO attainment Excel workbook tailored to your subject—complete with live formulas, GTU grade lookup tables, and formatting, without sample student records or manual spreadsheet editing.
+        </p>
+        <div class="hero-actions">
+          <a href="/create" class="btn btn-primary btn-lg">Create New Blueprint</a>
+          <a href="#how-it-works" class="btn btn-outline btn-lg">How It Works</a>
+        </div>
+      </div>
+      <div class="hero-summary-box">
+        <h3>Generated Workbook Includes</h3>
+        <ul class="check-list">
+          <li>All 11 standard worksheets in exact order</li>
+          <li>Live Excel formulas (never hardcoded results)</li>
+          <li>Configurable 1–6 Course Outcomes &amp; PO/PSO mapping</li>
+          <li>Syllabus unit/topic hour-based calculation matrix</li>
+          <li>Custom Midsem, Assignment, Lab/TW, Viva &amp; Univ.Exam weights</li>
+          <li>Optional student enrollment import or blank rows</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how-it-works" class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2>How It Works</h2>
+      <p>Seven guided steps from course configuration to a downloadable Excel blueprint.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="info-card">
+        <span class="step-num">1</span>
+        <h3>Subject Details</h3>
+        <p>Enter instructor name, subject name, subject code, academic term, year, and PSO titles.</p>
+      </div>
+      <div class="info-card">
+        <span class="step-num">2</span>
+        <h3>Course Outcomes</h3>
+        <p>Choose between 1 and 6 Course Outcomes (COs) and enter descriptions and justifications.</p>
+      </div>
+      <div class="info-card">
+        <span class="step-num">3</span>
+        <h3>PO &amp; PSO Mapping</h3>
+        <p>Use syllabus-hour threshold formulas (reference standard) or enter a direct 0–3 mapping matrix.</p>
+      </div>
+      <div class="info-card">
+        <span class="step-num">4</span>
+        <h3>Syllabus &amp; Topics</h3>
+        <p>Add units and topics with lecture/practical hours and map each topic to COs, POs, and PSOs.</p>
+      </div>
+      <div class="info-card">
+        <span class="step-num">5</span>
+        <h3>Assessments</h3>
+        <p>Configure Midsem questions, Assignment, Lab experiments, Viva, University Exam, and target %.</p>
+      </div>
+      <div class="info-card">
+        <span class="step-num">6</span>
+        <h3>Student List</h3>
+        <p>Paste enrollment numbers, upload CSV/XLSX, or skip to keep 180 blank student rows ready.</p>
+      </div>
+      <div class="info-card">
+        <span class="step-num">7</span>
+        <h3>Review &amp; Download</h3>
+        <p>Verify validation checks and download your customized <code>.xlsx</code> workbook immediately.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="section section-muted">
+  <div class="container">
+    <div class="about-grid">
+      <div class="card">
+        <h3>Why a Blueprint Generator?</h3>
+        <p>
+          Standard CO-PO-PSO Excel workbooks contain thousands of cross-sheet formulas across <code>Subject Details</code>, <code>Midsem(30)</code>, <code>Assignmets-other(0)</code>, <code>Viva(30)</code>, <code>LabTW(20)</code>, <code>UnivExam(70)</code>, <code>CO_attainment</code>, <code>CO_PO_PSO_attainment</code>, and <code>GTU Grade</code>. Editing them manually often causes broken <code>#REF!</code> links or overwritten formulas.
+        </p>
+        <p>
+          This tool uses the verified master workbook template on the server, clears all prior course and student data, adapts formulas safely for your CO count and assessment scheme, and outputs a clean blank blueprint ready for marks entry.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Privacy &amp; Compatibility</h3>
+        <ul class="plain-list">
+          <li><strong>No permanent student storage:</strong> Uploaded enrollment lists are processed in memory and deleted right after download.</li>
+          <li><strong>No macros or external plugins required:</strong> Standard <code>.xlsx</code> files compatible with Microsoft Excel and LibreOffice Calc.</li>
+          <li><strong>Automatic recalculation:</strong> Workbooks are configured with <code>fullCalcOnLoad</code> so Excel computes all attainment values on open.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

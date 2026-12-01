@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+.env
+*.egg-info/
+dist/
+build/
+tmp/
+*.xlsx
+!master_templates/reference_master.xlsx
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
